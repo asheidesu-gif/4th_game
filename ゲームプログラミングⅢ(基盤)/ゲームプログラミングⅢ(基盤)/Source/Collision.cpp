@@ -1,4 +1,5 @@
 #include "Collision.h"
+#include <DirectXCollision.h>
 
 //球と球の交差判定
 bool Collision::IntersectSphereVsSphere(
@@ -109,4 +110,67 @@ bool Collision::RayCast(
 		DirectX::XMMATRIX GlobalTransform = DirectX::XMLoadFloat4x4(&node.globalTransform);		//ノードの変換行列を計算用にXMMATRIXに変換
 		DirectX::XMMATRIX WorldTransform = DirectX::XMMatrixMultiply(GlobalTransform, ParentWorldTransform);	//ノードの変換行列とモデル全体のワールド行列を掛けてメッシュのワールド行列を作成
 
+		//レイをメッシュのローカル空間に変換する
+		DirectX::XMMATRIX InverseWorldTransform = DirectX::XMMatrixInverse(nullptr, WorldTransform);
+		DirectX::XMVECTOR LocalRayStart = DirectX::XMVector3Transform(RayStart, InverseWorldTransform);
+		DirectX::XMVECTOR LocalRayEnd = DirectX::XMVector3Transform(RayEnd, InverseWorldTransform);
+		DirectX::XMVECTOR LocalRayVec = DirectX::XMVectorSubtract(LocalRayEnd, LocalRayStart);
+		DirectX::XMVECTOR LocalRayDirection = DirectX::XMVector3Normalize(LocalRayVec);
+		float distance = DirectX::XMVectorGetX(DirectX::XMVector3Length(LocalRayVec));
+
+		//メッシュ内全ての三角形と交差判定を行う
+		for (size_t i = 0; i < mesh.indices.size(); i += 3)
+		{
+			//三角形の頂点座標を取得
+			const ModelResource::Vertex& a = mesh.vertices.at(mesh.indices.at(i + 0));
+			const ModelResource::Vertex& b = mesh.vertices.at(mesh.indices.at(i + 1));
+			const ModelResource::Vertex& c = mesh.vertices.at(mesh.indices.at(i + 2));
+
+			DirectX::XMVECTOR A = DirectX::XMLoadFloat3(&a.position);
+			DirectX::XMVECTOR B = DirectX::XMLoadFloat3(&b.position);
+			DirectX::XMVECTOR C = DirectX::XMLoadFloat3(&c.position);
+
+			//三角形の交差判定
+			if (DirectX::TriangleTests::Intersects(LocalRayStart, LocalRayDirection, A, B, C, distance))
+			{
+				//メッシュのローカル空間での交点を求める
+				DirectX::XMVECTOR LocalHitVec = DirectX::XMVectorScale(LocalRayDirection, distance);
+				DirectX::XMVECTOR LocalHitPosition = DirectX::XMVectorAdd(LocalRayStart, LocalHitVec);
+
+				//メッシュのローカル空間での交点をワールド空間に変換する
+				DirectX::XMVECTOR WorldHitPosition = DirectX::XMVector3Transform(LocalHitPosition, WorldTransform);
+
+				//ワールド空間でのレイの始点から交点までの距離を求める
+				DirectX::XMVECTOR WorldHitVec = DirectX::XMVectorSubtract(WorldHitPosition, RayStart);
+				DirectX::XMVECTOR WorldHitDist = DirectX::XMVector3Length(WorldHitVec);
+				float WorldHitDistance = DirectX::XMVectorGetX(WorldHitDist);
+
+				//交点までの距離が今までに計算した交点より近い場合は交差したと判定する
+				if (WorldHitDistance <= NearestDist)
+				{
+					//メッシュのローカル空間上の法線ベクトルを算出する
+					DirectX::XMVECTOR AB = DirectX::XMVectorSubtract(B, A);
+					DirectX::XMVECTOR BC = DirectX::XMVectorSubtract(C, B);
+					DirectX::XMVECTOR LocalHitNormal = DirectX::XMVector3Cross(AB, BC);
+
+					//メッシュのローカル空間での法線ベクトルをワールド空間に変換する←またいつもの
+					DirectX::XMVECTOR WorldHitNormal = DirectX::XMVector3TransformNormal(LocalHitNormal, WorldTransform);
+
+					//三角形のの表裏判定(内積値がマイナスなら表向きということになるなぁ！)
+					DirectX::XMVECTOR Dot = DirectX::XMVector3Dot(LocalRayDirection, LocalHitNormal);
+					float dot = DirectX::XMVectorGetX(Dot);
+					if (dot < 0)
+					{
+						//ヒット情報を格納
+						DirectX::XMStoreFloat3(&hitNormal, DirectX::XMVector3Normalize(WorldHitNormal));
+						DirectX::XMStoreFloat3(&hitPosition, WorldHitPosition);
+
+						//交点までの距離を更新する
+						NearestDist = WorldHitDistance;
+						hit = true;
+					}
+				}
+			}
+		}
+		return hit;
 	}
