@@ -7,6 +7,8 @@ CameraController::CameraController()
 {
 	p = new Player;
 }
+
+DirectX::XMFLOAT3 eye;
 //更新処理
 void CameraController::Update(float elapsedTime)
 {
@@ -48,19 +50,13 @@ void CameraController::Update(float elapsedTime)
 	DirectX::XMFLOAT3 front;
 	DirectX::XMStoreFloat3(&front, Front);
 
-	//注視点から後ろベクトル方向に一定距離離れたカメラ視点を求める
-	DirectX::XMFLOAT3 eye;
-
-	if (GetAsyncKeyState('P') & 0x8000)
-	{
-		eye = p->GetPosition();
-	}
-	else
-	{
-		eye.x = target.x - front.x * range;//フロントはただの向いてる方向
-		eye.y = target.y - front.y * range;
-		eye.z = target.z - front.z * range;//targetから後ろ方向にrange分離す
-	}
+	//一人称にする←xに+0.01fしないとなぜかクラッシュする
+	eye.x = target.x + 0.01f;
+	eye.y = target.y;
+	eye.z = target.z;
+	//eye.x = target.x - front.x * range;//フロントはただの向いてる方向
+	//eye.y = target.y - front.y * range;
+	//eye.z = target.z - front.z * range;//targetから後ろ方向にrange分離す
 	
 
 	

@@ -8,6 +8,8 @@ void Graphics::Initialize(HWND hWnd)
 	// 画面のサイズを取得する。
 	RECT rc;
 	GetClientRect(hWnd, &rc);
+	//UINT screenWidth = 1920;
+	//UINT screenHeight = 1080;
 	UINT screenWidth = rc.right - rc.left;
 	UINT screenHeight = rc.bottom - rc.top;
 

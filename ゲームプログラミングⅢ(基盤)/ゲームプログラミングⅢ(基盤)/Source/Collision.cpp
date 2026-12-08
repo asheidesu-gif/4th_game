@@ -174,3 +174,4 @@ bool Collision::RayCast(
 		}
 		return hit;
 	}
+}
