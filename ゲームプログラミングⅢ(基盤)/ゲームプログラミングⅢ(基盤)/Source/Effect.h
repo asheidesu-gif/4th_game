@@ -27,6 +27,13 @@ public:
 	//エフェクト角度操作実験
 	void SetRotation(Effekseer::Handle handle, const Effekseer::Vector3D& axis, float angle);
 
+	//エフェクトとの距離と角度を求める
+	void DemandLength(const DirectX::XMFLOAT3 HitPosition,
+		const DirectX::XMFLOAT3 Position,
+		DirectX::XMFLOAT3 &length,
+		Effekseer::Vector3D &axis,
+		float &angle);
+
 private:
 	Effekseer::EffectRef effekseerEffect;
 
