@@ -51,12 +51,17 @@ void CameraController::Update(float elapsedTime)
 	DirectX::XMStoreFloat3(&front, Front);
 
 	//一人称にする←xに+0.01fしないとなぜかクラッシュする
+
 	eye.x = target.x + 0.01f;
 	eye.y = target.y;
 	eye.z = target.z;
-	//eye.x = target.x - front.x * range;//フロントはただの向いてる方向
-	//eye.y = target.y - front.y * range;
-	//eye.z = target.z - front.z * range;//targetから後ろ方向にrange分離す
+	if (GetAsyncKeyState('P') & 0x8000)
+	{
+		eye.x = target.x - front.x * range;//フロントはただの向いてる方向
+		eye.y = target.y - front.y * range;
+		eye.z = target.z - front.z * range;//targetから後ろ方向にrange分離す
+	}
+	
 	
 
 	
