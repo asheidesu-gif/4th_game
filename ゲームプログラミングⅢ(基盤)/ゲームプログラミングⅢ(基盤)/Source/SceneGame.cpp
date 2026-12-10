@@ -30,7 +30,7 @@ void SceneGame::Initialize()//このシーンで必要なものを作って準備する場所
 		DirectX::XMConvertToRadians(45),
 		graphics.GetScreenWidth() / graphics.GetScreenHeight(),//画面アスペクト比
 		0.1f,//クリップ距離(近)
-		100.0f//クリップ距離（遠）
+		300.0f//クリップ距離（遠）
 	);
 
 	//エネミー初期化

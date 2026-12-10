@@ -37,9 +37,9 @@ void Player::DrawDebugGUI()
 //コンストラクタ
 Player::Player()
 {
-	model = new Model("Data/Model/Mr.Incredible/Mr.Incredible.mdl");
+	model = new Model("Data/Model/Player/player_body.mdl");
 	//モデルが大きいのでスケーリング
-	scale.x = scale.y = scale.z = 0.01f;
+	scale.x = scale.y = scale.z = 1.0f;
 }
 
 //デストラクタ
